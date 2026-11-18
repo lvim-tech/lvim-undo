@@ -347,7 +347,9 @@ local function project_nodes()
         local rel = vim.fn.fnamemodify(r.file, ":~:.")
         local is_cp = r.kind == "checkpoint"
         local age = model.fmt_time(r.created or 0, config.time_format, config.absolute_format)
-        local fi = iconlib.get(r.file, {}).glyph or ""
+        -- `font = true`: the icon sits inside the detail text, painted in its colour — only a font glyph can be
+        -- (an lvim-icons image's colour IS its image id)
+        local fi = iconlib.get(r.file, { font = true }).glyph or ""
         out[#out + 1] = {
             id = "p:" .. (r.id or i),
             label = (r.name or "") ~= "" and r.name or tail,
