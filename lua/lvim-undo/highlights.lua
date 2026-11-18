@@ -73,7 +73,7 @@ function M.build()
 
     return {
         -- timeline rows
-        LvimUndoCurrent = badge(col.current, true), -- the ➤ current-state marker + its seq
+        LvimUndoCurrent = badge(col.current, true), -- the 󰅂 current-state marker + its seq
         LvimUndoSeq = fg(col.state), -- a state's sequence number
         LvimUndoTime = fg(col.time), -- the dim age cell
         LvimUndoSaved = fg(col.saved), -- the saved-state icon
@@ -81,7 +81,7 @@ function M.build()
         LvimUndoCheckpointBadge = badge(col.checkpoint), -- a named-checkpoint badge box
         LvimUndoFile = fg(col.file), -- a project row's file name
         LvimUndoEmpty = { fg = accent(col.empty.accent), italic = true },
-        LvimUndoHeader = badge(col.filter), -- the panel header band (file ➤ view ➤ filter)
+        LvimUndoHeader = badge(col.filter), -- the panel header band (file 󰅂 view 󰅂 filter)
 
         -- the native diff preview
         LvimUndoAdded = fg(col.added),

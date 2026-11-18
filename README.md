@@ -12,7 +12,7 @@ never keeps a shadow copy — only the metadata Neovim has nowhere to put (tags 
 named checkpoints, persisted in its own SQLite store).
 
 - **Timeline panel** — the whole undo graph as a tree (branch connectors, folds,
-  scrollbar), the current state marked with `➤`, each row carrying its sequence
+  scrollbar), the current state marked with `󰅂`, each row carrying its sequence
   number, age, save marker and tag/checkpoint badges. Two views, toggled in-panel:
   the whole tree, or only the timeline plain `u` / `<C-r>` can reach.
 - **Live diff preview** — the diff between the state under the cursor and the current
@@ -250,13 +250,13 @@ require("lvim-undo").setup({
         panel = "󰕌", -- the panel / Timeline tab
         project = "󰋚", -- the Project (recent checkpoints) tab
         state = "󰄰", -- an undo state row
-        current = "➤", -- the current state (the canonical pointer)
+        current = "󰅂", -- the current state (the canonical pointer)
         saved = "󰆓", -- a state the file was written at
         tag = "󰓹", -- a tag badge
         checkpoint = "󰃀", -- a named checkpoint badge
         time = "󰥔", -- the age cell in the project preview
         search = "󰍉", -- the active-filter header cell
-        separator = "➤", -- the header breadcrumb separator (the canonical separator)
+        separator = "󰅂", -- the header breadcrumb separator (the canonical separator)
     },
 
     colors = {
@@ -274,7 +274,7 @@ require("lvim-undo").setup({
         hunk = { accent = "blue" }, -- native diff: @@ hunk headers
         context = { accent = "comment" }, -- native diff: context lines
         empty = { accent = "comment" }, -- placeholders
-        filter = { accent = "green", tint = "strong" }, -- the panel header (file ➤ view ➤ filter)
+        filter = { accent = "green", tint = "strong" }, -- the panel header (file 󰅂 view 󰅂 filter)
         help = { odd = "blue", even = "yellow", key_tint = "bright", desc_tint = "strong" },
     },
 })

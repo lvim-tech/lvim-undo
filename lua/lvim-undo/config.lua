@@ -79,7 +79,7 @@
 ---@field keys table<string, string>      panel keys (vim notation)
 ---@field titles table<string, string>    every window/prompt title the plugin shows
 ---@field labels table<string, string>    footer chips, placeholders and header words
----@field icons table<string, string>     every glyph (Nerd Font, single-width; pointer/separator = ➤)
+---@field icons table<string, string>     every glyph (Nerd Font, single-width; pointer/separator = 󰅂)
 ---@field colors LvimUndoColors           accents + tint roles per component
 
 ---@type LvimUndoConfig
@@ -197,13 +197,13 @@ return {
         panel = "󰕌", -- the panel / Timeline tab
         project = "󰋚", -- the Project (recent checkpoints) tab
         state = "󰄰", -- an undo state row
-        current = "➤", -- the current state (the canonical pointer)
+        current = "󰅂", -- the current state (the canonical pointer)
         saved = "󰆓", -- a state the file was written at
         tag = "󰓹", -- a tag badge
         checkpoint = "󰃀", -- a named checkpoint badge
         time = "󰥔", -- the age cell in the project preview
         search = "󰍉", -- the active-filter header cell
-        separator = "➤", -- the header breadcrumb separator (the canonical separator)
+        separator = "󰅂", -- the header breadcrumb separator (the canonical separator)
     },
 
     colors = {
@@ -221,6 +221,6 @@ return {
         hunk = { accent = "blue" }, -- native diff: @@ hunk headers
         context = { accent = "comment" }, -- native diff: context lines
         empty = { accent = "comment" }, -- placeholders
-        filter = { accent = "green", tint = "strong" }, -- the panel header (file ➤ view ➤ filter)
+        filter = { accent = "green", tint = "strong" }, -- the panel header (file 󰅂 view 󰅂 filter)
     },
 }

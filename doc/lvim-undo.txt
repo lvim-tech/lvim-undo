@@ -31,7 +31,7 @@ rewritten undofile can never resurrect stale marks.
 
 The timeline panel shows the buffer's whole undo graph as a tree: the main
 chain newest-first, every fork carrying its alternate branches as foldable
-children, the origin (state 0) at the bottom. The current state wears the ➤
+children, the origin (state 0) at the bottom. The current state wears the 󰅂
 marker; a state the file was written at wears the save icon; tags and named
 checkpoints render as badge boxes on their rows.
 
@@ -222,7 +222,7 @@ at all stays your 'undofile' choice.
 Every group is built from the live lvim-utils palette and the `colors` roles,
 registered through the shared highlight factory, re-derived on |ColorScheme|:
 
-  LvimUndoCurrent           the ➤ current-state marker + its seq
+  LvimUndoCurrent           the 󰅂 current-state marker + its seq
   LvimUndoSeq               a state's sequence number
   LvimUndoTime              the age cell
   LvimUndoSaved             the saved-state icon
@@ -230,7 +230,7 @@ registered through the shared highlight factory, re-derived on |ColorScheme|:
   LvimUndoCheckpointBadge   a named-checkpoint badge box
   LvimUndoFile              a project row's file name
   LvimUndoEmpty             placeholders
-  LvimUndoHeader            the panel header band (file ➤ view ➤ filter)
+  LvimUndoHeader            the panel header band (file 󰅂 view 󰅂 filter)
   LvimUndoAdded             native diff: added lines
   LvimUndoRemoved           native diff: removed lines
   LvimUndoHunk              native diff: @@ hunk headers

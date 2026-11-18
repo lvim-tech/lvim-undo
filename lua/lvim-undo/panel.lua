@@ -368,7 +368,7 @@ local function project_nodes()
     return out
 end
 
--- ─── the tree header (file ➤ view ➤ filter) ──────────────────────────────────
+-- ─── the tree header (file 󰅂 view 󰅂 filter) ──────────────────────────────────
 
 --- The one-line status band above the tree + a blank air row, full width, header tinted.
 ---@param width integer
