@@ -205,6 +205,33 @@ end
 
 -- ─── node building ────────────────────────────────────────────────────────────
 
+--- A UI glyph as lvim-icons shows it: in "material" mode its 2-cell image + the group to paint those cells
+--- with (the image id as fg on `group`'s background); otherwise the glyph unchanged and nil.
+---@param icon string
+---@param group string
+---@return string text, string? img_hl
+local function icon_cells(icon, group)
+    local t, h, img = iconlib.ui_text(icon, group)
+    if not img then
+        return icon, nil
+    end
+    return t, iconlib.on_bg({ image = true, hl = h }, group) or h
+end
+
+--- One badge box ` <icon> <name> ` as virt-text cells. With an image icon the box is split so the image
+--- cells carry their own group (a single chunk would paint the badge fg over the image id).
+---@param icon string
+---@param name string
+---@param group string
+---@return { [1]: string, [2]: string }[]
+local function badge_cells(icon, name, group)
+    local t, img_hl = icon_cells(icon, group)
+    if not img_hl then
+        return { { (" %s %s "):format(icon, name), group } }
+    end
+    return { { " ", group }, { t, img_hl }, { (" %s "):format(name), group } }
+end
+
 --- One badge cell list for a state's marks (checkpoints first, then tags), with 1-space gaps so
 --- adjacent badge boxes never touch.
 ---@param seq integer
@@ -219,13 +246,13 @@ local function badges_of(seq)
         if #out > 0 then
             out[#out + 1] = { " ", "LvimUndoTime" }
         end
-        out[#out + 1] = { (" %s %s "):format(config.icons.checkpoint, name), "LvimUndoCheckpointBadge" }
+        vim.list_extend(out, badge_cells(config.icons.checkpoint, name, "LvimUndoCheckpointBadge"))
     end
     for _, name in ipairs(m.tags) do
         if #out > 0 then
             out[#out + 1] = { " ", "LvimUndoTime" }
         end
-        out[#out + 1] = { (" %s %s "):format(config.icons.tag, name), "LvimUndoTagBadge" }
+        vim.list_extend(out, badge_cells(config.icons.tag, name, "LvimUndoTagBadge"))
     end
     return #out > 0 and out or nil
 end
@@ -374,23 +401,38 @@ end
 ---@param width integer
 ---@return string[] lines, table[] spans
 local function header(width)
+    -- each segment is `{ icon?, text }`; an image icon gets its own span (after the band's, so it wins)
     local segs = {}
     if state.mode == "project" then
-        segs[#segs + 1] = ("%s %s"):format(config.icons.project, config.titles.project)
+        segs[#segs + 1] = { config.icons.project, config.titles.project }
     else
         local name = state.src_buf and vim.fn.fnamemodify(api.nvim_buf_get_name(state.src_buf), ":t") or ""
-        segs[#segs + 1] = ("%s %s"):format(config.icons.panel, name)
-        segs[#segs + 1] = state.view == "current" and config.labels.view_current or config.labels.view_all
+        segs[#segs + 1] = { config.icons.panel, name }
+        segs[#segs + 1] = { nil, state.view == "current" and config.labels.view_current or config.labels.view_all }
         if state.query ~= "" then
-            segs[#segs + 1] = ("%s %s"):format(config.icons.search, state.query)
+            segs[#segs + 1] = { config.icons.search, state.query }
         end
     end
-    local line = " " .. table.concat(segs, " " .. config.icons.separator .. " ")
+    local spans = { { 0, 0, -1, "LvimUndoHeader" } }
+    local line = " "
+    for i, seg in ipairs(segs) do
+        if i > 1 then
+            line = line .. " " .. config.icons.separator .. " "
+        end
+        if seg[1] then
+            local t, img_hl = icon_cells(seg[1], "LvimUndoHeader")
+            if img_hl then
+                spans[#spans + 1] = { 0, #line, #line + #t, img_hl }
+            end
+            line = line .. t .. " "
+        end
+        line = line .. seg[2]
+    end
     local pad = width - vim.fn.strdisplaywidth(line)
     if pad > 0 then
         line = line .. string.rep(" ", pad)
     end
-    return { line, "" }, { { 0, 0, -1, "LvimUndoHeader" } }
+    return { line, "" }, spans
 end
 
 -- ─── the preview ──────────────────────────────────────────────────────────────
@@ -408,17 +450,34 @@ local function render_preview()
             return
         end
         local age = model.fmt_time(r.created or 0, config.time_format, config.absolute_format)
+        local badge_hl = r.kind == "checkpoint" and "LvimUndoCheckpointBadge" or "LvimUndoTagBadge"
+        local mark_icon, mark_img =
+            icon_cells(r.kind == "checkpoint" and config.icons.checkpoint or config.icons.tag, badge_hl)
+        local state_icon, state_img = icon_cells(config.icons.state, "LvimUndoTime")
+        local time_icon, time_img = icon_cells(config.icons.time, "LvimUndoTime")
+        local seq_part = (" %s %d   "):format(state_icon, r.seq)
         local lines = {
-            (" %s %s"):format(r.kind == "checkpoint" and config.icons.checkpoint or config.icons.tag, r.name or ""),
+            (" %s %s"):format(mark_icon, r.name or ""),
             "",
             (" %s"):format(vim.fn.fnamemodify(r.file, ":~:.")),
-            (" %s %d   %s %s"):format(config.icons.state, r.seq, config.icons.time, age),
+            seq_part .. ("%s %s"):format(time_icon, age),
         }
-        diff.render_info(pan, lines, {
-            { 0, 0, -1, r.kind == "checkpoint" and "LvimUndoCheckpointBadge" or "LvimUndoTagBadge" },
+        local hls = {
+            { 0, 0, -1, badge_hl },
             { 2, 0, -1, "LvimUndoFile" },
             { 3, 0, -1, "LvimUndoTime" },
-        })
+        }
+        -- image icons: their own spans above the row's full-width group (whose fg would hide the image id)
+        if mark_img then
+            hls[#hls + 1] = { 0, 1, 1 + #mark_icon, mark_img, 201 }
+        end
+        if state_img then
+            hls[#hls + 1] = { 3, 1, 1 + #state_icon, state_img, 201 }
+        end
+        if time_img then
+            hls[#hls + 1] = { 3, #seq_part, #seq_part + #time_icon, time_img, 201 }
+        end
+        diff.render_info(pan, lines, hls)
         return
     end
     diff.render(pan, state.src_buf, state.sel_seq)
@@ -920,7 +979,7 @@ local function footer_of(mode)
             open_scratch(false)
         end)
     end
-    chips[#chips + 1] = { type = "separator", text = "●", style = { padding = { 1, 1 }, hl = "LvimUiFooterSep" } }
+    chips[#chips + 1] = { type = "separator", text = "\u{f09de}", style = { padding = { 1, 1 }, hl = "LvimUiFooterSep" } }
     chip(k.help, l.help, show_help) -- the cheatsheet is not discoverable from the tree: the bar has to say where it is
     chip(k.close .. "/Esc", l.close, function(st)
         st.close()
