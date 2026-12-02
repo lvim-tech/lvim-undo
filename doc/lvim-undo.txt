@@ -43,6 +43,8 @@ with their real ANSI colours in a terminal buffer.
 
 Requires Neovim >= 0.12, lvim-utils and lvim-ui. Optional: sqlite.lua for
 persistent tags, delta/difft/diff for the external engines.
+lvim-pack installs and loads the required plugins by itself (from pack.lua);
+other plugin managers do not, so list them yourself.
 
 ==============================================================================
 2. SETUP                                                    *lvim-undo-setup*

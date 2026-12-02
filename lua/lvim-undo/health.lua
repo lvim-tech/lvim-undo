@@ -9,7 +9,6 @@
 ---@module "lvim-undo.health"
 
 local config = require("lvim-undo.config")
-local store = require("lvim-undo.store")
 
 local M = {}
 
@@ -104,11 +103,14 @@ function M.check()
         health.ok("diff.engine = native (vim.text.diff — no external process)")
     end
 
-    -- The tag/checkpoint store.
-    local ok_store, ustore = pcall(require, "lvim-utils.store")
-    if ok_store then
-        ustore.health(health, false)
+    -- The store and the verdict below require the dependencies.
+    if not (ok_ui and ok_utils) then
+        return
     end
+    local store = require("lvim-undo.store")
+
+    -- The tag/checkpoint store.
+    require("lvim-utils.store").health(health, false)
     if not config.persist.tags then
         health.info("persist.tags = false — tags and checkpoints are session-only by choice")
     elseif store.persistent() then
