@@ -30,6 +30,28 @@ local function undodir_usage()
     return files, bytes
 end
 
+--- The directory Neovim would create when none in 'undodir' exists (the last one listed), if its nearest existing
+--- ancestor is writable.
+---@return string?
+local function creatable_undodir()
+    local dirs = vim.split(vim.o.undodir, ",", { trimempty = true })
+    local last = dirs[#dirs]
+    if not last then
+        return nil
+    end
+    last = vim.fs.normalize(last)
+    local dir = last
+    while not vim.uv.fs_stat(dir) do
+        local parent = vim.fs.dirname(dir)
+        if parent == dir then
+            return nil
+        end
+        dir = parent
+    end
+    -- An existing but unwritable entry stays an error.
+    return (dir ~= last and vim.fn.filewritable(dir) == 2) and last or nil
+end
+
 --- Human byte count.
 ---@param n integer
 ---@return string
@@ -84,6 +106,8 @@ function M.check()
                 fmt_bytes(bytes)
             )
         )
+    elseif creatable_undodir() then
+        health.ok(("'undodir' does not exist yet — Neovim creates it on the first write: %s"):format(creatable_undodir()))
     else
         health.error("no writable directory in 'undodir' — undofiles cannot be written")
     end
@@ -120,12 +144,13 @@ function M.check()
     end
 
     -- The verdict for the CURRENT buffer — "why is nothing being remembered here?".
-    local buf = vim.api.nvim_get_current_buf()
+    -- :checkhealth shows its report in a buffer of its own; the one it was run from is the alternate.
+    local buf = vim.fn.bufnr("#") > 0 and vim.fn.bufnr("#") or vim.api.nvim_get_current_buf()
     local reason = store.exclusion_reason(buf)
     if reason then
-        health.info(("current buffer gets NO persistent undo: %s"):format(reason))
+        health.info(("checked buffer gets NO persistent undo: %s"):format(reason))
     else
-        health.ok("current buffer passes the persistence filter")
+        health.ok("checked buffer passes the persistence filter")
     end
 end
 
