@@ -58,8 +58,8 @@ local function ensure()
     if not config.persist.tags then
         return nil
     end
-    local ok, store = pcall(require, "lvim-utils.store")
-    if not ok or not store.available() then
+    local store = require("lvim-utils.store")
+    if not store.available() then
         return nil
     end
     db = store.new({

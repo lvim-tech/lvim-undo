@@ -15,8 +15,7 @@ local M = {}
 --- The shared tint scale (`lvim-utils.config.ui` `tint`), read LIVE so a retuned scale reaches us.
 ---@return table<string, number>
 local function shared_tints()
-    local ok, ui = pcall(require, "lvim-utils.config.ui")
-    return (ok and type(ui) == "table" and ui.tint) or {}
+    return require("lvim-utils.config.ui").tint
 end
 
 --- Resolve a config accent: a palette key (tracks the live theme) or a literal "#rrggbb".
