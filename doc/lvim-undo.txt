@@ -37,7 +37,7 @@ checkpoints render as badge boxes on their rows.
 
 The diff preview beside the timeline follows the cursor (debounced): the
 difference between the state under the cursor and the current state. Engines:
-Neovim's native |vim.text.diff| (the default — no external process, per-line
+Neovim's native |vim.text.diff()| (the default — no external process, per-line
 highlight groups), or `delta` / `difft` / `diff` — run on a PTY and rendered
 with their real ANSI colours in a terminal buffer.
 
